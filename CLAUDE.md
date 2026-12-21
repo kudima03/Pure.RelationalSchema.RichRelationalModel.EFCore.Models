@@ -39,7 +39,7 @@ This is a **concrete implementation NuGet library** — eight `sealed record` ty
 
 **Multi-targeting:** net7.0, net8.0, net9.0, net10.0, net11.0. All records must remain AOT-compatible (`IsAotCompatible = true`).
 
-**Package validation:** `EnablePackageValidation = true` with `PackageValidationBaselineVersion = 0.1.0-preview.0.2.0`. Removing or changing public members fails the pack; intentional breaking changes are listed in `CompatibilitySuppressions.xml`.
+**Package validation:** `EnablePackageValidation = true` with `PackageValidationBaselineVersion = 0.1.0-preview.1.0.0`. Removing or changing public members fails the pack; intentional breaking changes are listed in `CompatibilitySuppressions.xml`.
 
 **Tests:** xunit project under `./src/Tests/`, targeting net11.0 only. `SqliteRoundTripTests` saves models to an in-memory SQLite database through a test-only mapping (`*Configuration`, `SchemaDbContext`) and loads them back; the mapping deliberately has no key or index on `Position`, so only the models restore the order. CI enforces 100% line coverage and 100% mutation score (dotnet-stryker).
 
