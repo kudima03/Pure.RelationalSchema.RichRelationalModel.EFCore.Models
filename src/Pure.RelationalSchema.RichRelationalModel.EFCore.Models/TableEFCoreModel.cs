@@ -39,4 +39,19 @@ public sealed record TableEFCoreModel : ITableRichRelationalModel
     public ICollection<ColumnEFCoreModel> ColumnsNavigation { get; }
 
     public ICollection<IndexEFCoreModel> IndexesNavigation { get; }
+
+    public bool Equals(TableEFCoreModel? other)
+    {
+        throw new NotSupportedException();
+    }
+
+    public override int GetHashCode()
+    {
+        throw new NotSupportedException();
+    }
+
+    public override string ToString()
+    {
+        throw new NotSupportedException();
+    }
 }

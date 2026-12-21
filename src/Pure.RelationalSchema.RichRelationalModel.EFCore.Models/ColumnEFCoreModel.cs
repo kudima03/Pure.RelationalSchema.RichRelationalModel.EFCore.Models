@@ -36,4 +36,19 @@ public sealed record ColumnEFCoreModel : IColumnRichRelationalModel
     public IColumnType Type => TypeNavigation;
 
     public ColumnTypeEFCoreModel TypeNavigation { get; }
+
+    public bool Equals(ColumnEFCoreModel? other)
+    {
+        throw new NotSupportedException();
+    }
+
+    public override int GetHashCode()
+    {
+        throw new NotSupportedException();
+    }
+
+    public override string ToString()
+    {
+        throw new NotSupportedException();
+    }
 }

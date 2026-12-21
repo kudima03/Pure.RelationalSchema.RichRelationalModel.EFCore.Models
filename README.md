@@ -28,6 +28,7 @@ All records are in the `Pure.RelationalSchema.RichRelationalModel.EFCore.Models`
 
 - **Dual surface** — each record satisfies the abstract interface contract (used by domain code) and exposes strongly-typed navigation properties (used by EFCore).
 - **Immutable** — all properties are `init`-only; no setters are exposed.
+- **No built-in comparison** — `Equals`, `GetHashCode` and `ToString` throw `NotSupportedException` on every model; see [Comparing models](#comparing-models).
 - **AOT-compatible** — the library is marked `IsAotCompatible = true` and safe for NativeAOT and trimming scenarios.
 
 ## Dependencies
@@ -77,3 +78,23 @@ var schema = new SchemaEFCoreModel(
 // The abstract interface is available anywhere ISchemaRichRelationalModel is expected.
 ISchemaRichRelationalModel richModel = schema;
 ```
+
+## Comparing models
+
+`Equals`, `GetHashCode` and `ToString` throw `NotSupportedException` on every model, whatever primitives it holds, like the types in [`Pure.Primitives`](https://github.com/kudima03/Pure.Primitives). Compare the `Id` values instead:
+
+```csharp
+bool same = first.Id.GuidValue == second.Id.GuidValue;
+```
+
+Anything that calls these methods throws as well:
+
+| Throws | Use instead |
+|---|---|
+| `first == second`, `first != second` on two instances of a model type | `first.Id.GuidValue == second.Id.GuidValue` |
+| `model == null` on a non-null model | `model is null` |
+| `models.Contains(model)` on a `List<T>` | `models.Any(item => item.Id.GuidValue == model.Id.GuidValue)` |
+| `HashSet<T>` of models, `Distinct()` | `models.DistinctBy(item => item.Id.GuidValue)` |
+| A dictionary keyed by a model | A dictionary keyed by `model.Id.GuidValue` |
+
+For the same reason, pass a `List<T>`, not a `HashSet<T>` with the default comparer, as a `*Navigation` collection. EF Core does not need these methods to track, save or load the models: it identifies them by key and compares property values with the configured value comparers.

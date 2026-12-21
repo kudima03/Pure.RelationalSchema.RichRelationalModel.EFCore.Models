@@ -33,6 +33,8 @@ This is a **concrete implementation NuGet library** — six `sealed record` type
 - `IndexEFCoreModel` — child of table; references columns via `ColumnsNavigation`
 - `ColumnTypeEFCoreModel` — leaf; no navigation properties
 
+**No built-in comparison:** every model defines `Equals`, `GetHashCode` and `ToString` as `throw new NotSupportedException()`, like the types in `Pure.Primitives`. Compare models by `Id.GuidValue`. The tests for these methods use `ComparableGuid`, `ComparableString` and `ComparableBool`, whose own methods do not throw, so that they fail if an override is removed.
+
 **Multi-targeting:** net7.0, net8.0, net9.0, net10.0, net11.0. All records must remain AOT-compatible (`IsAotCompatible = true`).
 
 **Package validation:** `EnablePackageValidation = true` with `PackageValidationBaselineVersion = 0.1.0-preview.0.2.0`. Adding or removing public members fails the build.

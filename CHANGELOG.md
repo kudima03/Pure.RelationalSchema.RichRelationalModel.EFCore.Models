@@ -6,6 +6,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [Unreleased]
+
+### Changed
+
+- **Breaking:** `Equals`, `GetHashCode` and `ToString` now throw
+  `NotSupportedException` on every model, whatever primitives it holds. Previously
+  the generated versions called the same methods of the primitives, so the result
+  depended on them: with `Pure.Primitives` 4.0.0 comparing two different models
+  already threw, and with earlier versions two models holding equal values compared
+  as different. Compare the `Id` values instead, e.g.
+  `a.Id.GuidValue == b.Id.GuidValue`. This also affects:
+  - `==` and `!=` between two different instances of the same model type.
+  - `x == null` on a non-null model: use `x is null` instead.
+  - APIs that call these methods internally, such as `List<T>.Contains`,
+    `HashSet<T>` and dictionaries keyed by a model.
+
 ## [0.1.0-preview.0.2.0] — 2026-11-11
 
 ### Added

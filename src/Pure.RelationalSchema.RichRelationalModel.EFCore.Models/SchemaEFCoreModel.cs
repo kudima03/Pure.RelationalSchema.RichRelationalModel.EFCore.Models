@@ -35,4 +35,19 @@ public sealed record SchemaEFCoreModel : ISchemaRichRelationalModel
     public IEnumerable<IForeignKey> ForeignKeys => ForeignKeysNavigation;
 
     public IEnumerable<ForeignKeyEFCoreModel> ForeignKeysNavigation { get; }
+
+    public bool Equals(SchemaEFCoreModel? other)
+    {
+        throw new NotSupportedException();
+    }
+
+    public override int GetHashCode()
+    {
+        throw new NotSupportedException();
+    }
+
+    public override string ToString()
+    {
+        throw new NotSupportedException();
+    }
 }

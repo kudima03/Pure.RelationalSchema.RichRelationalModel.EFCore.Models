@@ -31,25 +31,50 @@ public sealed record ColumnTypeEFCoreModelTests
     }
 
     [Fact]
-    public void EqualWhenSameProperties()
+    public void ThrowExceptionOnEquals()
     {
-        IGuid id = new Guid();
-        IString name = new String("varchar");
+        ColumnTypeEFCoreModel a = new ColumnTypeEFCoreModel(
+            new ComparableGuid(),
+            new ComparableString()
+        );
+        ColumnTypeEFCoreModel b = new ColumnTypeEFCoreModel(
+            new ComparableGuid(),
+            new ComparableString()
+        );
 
-        IColumnTypeRelationalModel a = new ColumnTypeEFCoreModel(id, name);
-        IColumnTypeRelationalModel b = new ColumnTypeEFCoreModel(id, name);
-
-        Assert.Equal(a, b);
+        _ = Assert.Throws<NotSupportedException>(() => a.Equals(b));
     }
 
     [Fact]
-    public void NotEqualWhenDifferentId()
+    public void ThrowExceptionOnEqualsWithAnotherType()
     {
-        IString name = new String("varchar");
+        ColumnTypeEFCoreModel model = new ColumnTypeEFCoreModel(
+            new ComparableGuid(),
+            new ComparableString()
+        );
 
-        IColumnTypeRelationalModel a = new ColumnTypeEFCoreModel(new Guid(), name);
-        IColumnTypeRelationalModel b = new ColumnTypeEFCoreModel(new Guid(), name);
+        _ = Assert.Throws<NotSupportedException>(() => model.Equals(new object()));
+    }
 
-        Assert.NotEqual(a, b);
+    [Fact]
+    public void ThrowExceptionOnGetHashCode()
+    {
+        ColumnTypeEFCoreModel model = new ColumnTypeEFCoreModel(
+            new ComparableGuid(),
+            new ComparableString()
+        );
+
+        _ = Assert.Throws<NotSupportedException>(() => model.GetHashCode());
+    }
+
+    [Fact]
+    public void ThrowExceptionOnToString()
+    {
+        ColumnTypeEFCoreModel model = new ColumnTypeEFCoreModel(
+            new ComparableGuid(),
+            new ComparableString()
+        );
+
+        _ = Assert.Throws<NotSupportedException>(model.ToString);
     }
 }

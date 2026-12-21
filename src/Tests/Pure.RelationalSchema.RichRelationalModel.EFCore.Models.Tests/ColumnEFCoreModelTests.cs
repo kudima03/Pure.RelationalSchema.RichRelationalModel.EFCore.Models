@@ -85,65 +85,64 @@ public sealed record ColumnEFCoreModelTests
             typeNavigation
         );
 
-        Assert.Equal(typeNavigation, model.Type);
+        Assert.Same(typeNavigation, model.Type);
     }
 
     [Fact]
-    public void EqualWhenSameProperties()
+    public void ThrowExceptionOnEquals()
     {
-        IGuid id = new Guid();
-        IGuid tableId = new Guid();
-        IString name = new String("column_name");
-        IGuid typeId = new Guid();
-        ColumnTypeEFCoreModel typeNavigation = new ColumnTypeEFCoreModel(
-            new Guid(),
-            new String("varchar")
+        ColumnEFCoreModel a = new ColumnEFCoreModel(
+            new ComparableGuid(),
+            new ComparableGuid(),
+            new ComparableString(),
+            new ComparableGuid()
+        );
+        ColumnEFCoreModel b = new ColumnEFCoreModel(
+            new ComparableGuid(),
+            new ComparableGuid(),
+            new ComparableString(),
+            new ComparableGuid()
         );
 
-        IColumnRichRelationalModel a = new ColumnEFCoreModel(
-            id,
-            tableId,
-            name,
-            typeId,
-            typeNavigation
-        );
-        IColumnRichRelationalModel b = new ColumnEFCoreModel(
-            id,
-            tableId,
-            name,
-            typeId,
-            typeNavigation
-        );
-
-        Assert.Equal(a, b);
+        _ = Assert.Throws<NotSupportedException>(() => a.Equals(b));
     }
 
     [Fact]
-    public void NotEqualWhenDifferentId()
+    public void ThrowExceptionOnEqualsWithAnotherType()
     {
-        IGuid tableId = new Guid();
-        IString name = new String("column_name");
-        IGuid typeId = new Guid();
-        ColumnTypeEFCoreModel typeNavigation = new ColumnTypeEFCoreModel(
-            new Guid(),
-            new String("varchar")
+        ColumnEFCoreModel model = new ColumnEFCoreModel(
+            new ComparableGuid(),
+            new ComparableGuid(),
+            new ComparableString(),
+            new ComparableGuid()
         );
 
-        IColumnRichRelationalModel a = new ColumnEFCoreModel(
-            new Guid(),
-            tableId,
-            name,
-            typeId,
-            typeNavigation
-        );
-        IColumnRichRelationalModel b = new ColumnEFCoreModel(
-            new Guid(),
-            tableId,
-            name,
-            typeId,
-            typeNavigation
+        _ = Assert.Throws<NotSupportedException>(() => model.Equals(new object()));
+    }
+
+    [Fact]
+    public void ThrowExceptionOnGetHashCode()
+    {
+        ColumnEFCoreModel model = new ColumnEFCoreModel(
+            new ComparableGuid(),
+            new ComparableGuid(),
+            new ComparableString(),
+            new ComparableGuid()
         );
 
-        Assert.NotEqual(a, b);
+        _ = Assert.Throws<NotSupportedException>(() => model.GetHashCode());
+    }
+
+    [Fact]
+    public void ThrowExceptionOnToString()
+    {
+        ColumnEFCoreModel model = new ColumnEFCoreModel(
+            new ComparableGuid(),
+            new ComparableGuid(),
+            new ComparableString(),
+            new ComparableGuid()
+        );
+
+        _ = Assert.Throws<NotSupportedException>(model.ToString);
     }
 }

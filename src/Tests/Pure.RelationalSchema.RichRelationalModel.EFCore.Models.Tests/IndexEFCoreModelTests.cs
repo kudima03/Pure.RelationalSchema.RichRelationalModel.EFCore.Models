@@ -69,53 +69,59 @@ public sealed record IndexEFCoreModelTests
             columns
         );
 
-        Assert.Equal(columns, model.Columns);
+        Assert.Same(columns, model.Columns);
     }
 
     [Fact]
-    public void EqualWhenSameProperties()
+    public void ThrowExceptionOnEquals()
     {
-        IGuid id = new Guid();
-        IGuid tableId = new Guid();
-        IBool isUnique = new True();
-        ICollection<ColumnEFCoreModel> columns = [];
-
-        IIndexRichRelationalModel a = new IndexEFCoreModel(
-            id,
-            tableId,
-            isUnique,
-            columns
+        IndexEFCoreModel a = new IndexEFCoreModel(
+            new ComparableGuid(),
+            new ComparableGuid(),
+            new ComparableBool()
         );
-        IIndexRichRelationalModel b = new IndexEFCoreModel(
-            id,
-            tableId,
-            isUnique,
-            columns
+        IndexEFCoreModel b = new IndexEFCoreModel(
+            new ComparableGuid(),
+            new ComparableGuid(),
+            new ComparableBool()
         );
 
-        Assert.Equal(a, b);
+        _ = Assert.Throws<NotSupportedException>(() => a.Equals(b));
     }
 
     [Fact]
-    public void NotEqualWhenDifferentId()
+    public void ThrowExceptionOnEqualsWithAnotherType()
     {
-        IGuid tableId = new Guid();
-        IBool isUnique = new True();
-        ICollection<ColumnEFCoreModel> columns = [];
-
-        IIndexRichRelationalModel a = new IndexEFCoreModel(
-            new Guid(),
-            tableId,
-            isUnique,
-            columns
-        );
-        IIndexRichRelationalModel b = new IndexEFCoreModel(
-            new Guid(),
-            tableId,
-            isUnique,
-            columns
+        IndexEFCoreModel model = new IndexEFCoreModel(
+            new ComparableGuid(),
+            new ComparableGuid(),
+            new ComparableBool()
         );
 
-        Assert.NotEqual(a, b);
+        _ = Assert.Throws<NotSupportedException>(() => model.Equals(new object()));
+    }
+
+    [Fact]
+    public void ThrowExceptionOnGetHashCode()
+    {
+        IndexEFCoreModel model = new IndexEFCoreModel(
+            new ComparableGuid(),
+            new ComparableGuid(),
+            new ComparableBool()
+        );
+
+        _ = Assert.Throws<NotSupportedException>(() => model.GetHashCode());
+    }
+
+    [Fact]
+    public void ThrowExceptionOnToString()
+    {
+        IndexEFCoreModel model = new IndexEFCoreModel(
+            new ComparableGuid(),
+            new ComparableGuid(),
+            new ComparableBool()
+        );
+
+        _ = Assert.Throws<NotSupportedException>(model.ToString);
     }
 }

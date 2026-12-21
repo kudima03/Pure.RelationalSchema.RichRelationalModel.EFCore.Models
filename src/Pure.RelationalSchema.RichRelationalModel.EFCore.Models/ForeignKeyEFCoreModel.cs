@@ -69,4 +69,19 @@ public sealed record ForeignKeyEFCoreModel : IForeignKeyRichRelationalModel
     public IEnumerable<IColumn> ReferencedColumns => ReferencedColumnsNavigation;
 
     public ICollection<ColumnEFCoreModel> ReferencedColumnsNavigation { get; }
+
+    public bool Equals(ForeignKeyEFCoreModel? other)
+    {
+        throw new NotSupportedException();
+    }
+
+    public override int GetHashCode()
+    {
+        throw new NotSupportedException();
+    }
+
+    public override string ToString()
+    {
+        throw new NotSupportedException();
+    }
 }

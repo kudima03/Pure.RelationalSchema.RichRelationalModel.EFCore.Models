@@ -15,4 +15,19 @@ public sealed record ColumnTypeEFCoreModel : IColumnTypeRichRelationalModel
     public IGuid Id { get; }
 
     public IString Name { get; }
+
+    public bool Equals(ColumnTypeEFCoreModel? other)
+    {
+        throw new NotSupportedException();
+    }
+
+    public override int GetHashCode()
+    {
+        throw new NotSupportedException();
+    }
+
+    public override string ToString()
+    {
+        throw new NotSupportedException();
+    }
 }
