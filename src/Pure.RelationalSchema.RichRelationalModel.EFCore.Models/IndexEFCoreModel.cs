@@ -14,7 +14,7 @@ public sealed record IndexEFCoreModel : IIndexRichRelationalModel
         IGuid id,
         IGuid tableId,
         IBool isUnique,
-        ICollection<ColumnEFCoreModel> columnsNavigation
+        ICollection<IndexColumnEFCoreModel> columnsNavigation
     )
     {
         Id = id;
@@ -29,7 +29,25 @@ public sealed record IndexEFCoreModel : IIndexRichRelationalModel
 
     public IBool IsUnique { get; }
 
-    public IEnumerable<IColumn> Columns => ColumnsNavigation;
+    public IEnumerable<IColumn> Columns =>
+        ColumnsNavigation
+            .OrderBy(column => column.Position.NumberValue)
+            .Select(column => column.ColumnNavigation);
 
-    public ICollection<ColumnEFCoreModel> ColumnsNavigation { get; }
+    public ICollection<IndexColumnEFCoreModel> ColumnsNavigation { get; }
+
+    public bool Equals(IndexEFCoreModel? other)
+    {
+        throw new NotSupportedException();
+    }
+
+    public override int GetHashCode()
+    {
+        throw new NotSupportedException();
+    }
+
+    public override string ToString()
+    {
+        throw new NotSupportedException();
+    }
 }

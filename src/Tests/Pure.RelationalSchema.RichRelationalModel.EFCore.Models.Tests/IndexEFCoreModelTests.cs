@@ -3,6 +3,7 @@ using Pure.Primitives.Abstractions.Guid;
 using Pure.RelationalSchema.RelationalModel.Abstractions;
 using Pure.RelationalSchema.RichRelationalModel.Abstractions;
 using Guid = Pure.Primitives.Guid.Guid;
+using Int = Pure.Primitives.Number.Int;
 using String = Pure.Primitives.String.String;
 using True = Pure.Primitives.Bool.True;
 
@@ -49,73 +50,108 @@ public sealed record IndexEFCoreModelTests
     }
 
     [Fact]
-    public void ColumnsReturnsColumnsNavigation()
+    public void ColumnsNavigationReturnsColumnsNavigation()
     {
-        ICollection<ColumnEFCoreModel> columns =
-        [
-            new ColumnEFCoreModel(
-                new Guid(),
-                new Guid(),
-                new String("id"),
-                new Guid(),
-                new ColumnTypeEFCoreModel(new Guid(), new String("int"))
-            ),
-        ];
+        ICollection<IndexColumnEFCoreModel> columns = [];
 
-        IIndexRichRelationalModel model = new IndexEFCoreModel(
+        IndexEFCoreModel model = new IndexEFCoreModel(
             new Guid(),
             new Guid(),
             new True(),
             columns
         );
 
-        Assert.Equal(columns, model.Columns);
+        Assert.Same(columns, model.ColumnsNavigation);
     }
 
     [Fact]
-    public void EqualWhenSameProperties()
+    public void ColumnsFollowPosition()
     {
         IGuid id = new Guid();
-        IGuid tableId = new Guid();
-        IBool isUnique = new True();
-        ICollection<ColumnEFCoreModel> columns = [];
 
-        IIndexRichRelationalModel a = new IndexEFCoreModel(
+        IIndexRichRelationalModel model = new IndexEFCoreModel(
             id,
-            tableId,
-            isUnique,
-            columns
-        );
-        IIndexRichRelationalModel b = new IndexEFCoreModel(
-            id,
-            tableId,
-            isUnique,
-            columns
+            new Guid(),
+            new True(),
+            [
+                IndexColumn(id, "created_at", 1),
+                IndexColumn(id, "name", 2),
+                IndexColumn(id, "tenant_id", 0),
+            ]
         );
 
-        Assert.Equal(a, b);
+        Assert.Equal(
+            ["tenant_id", "created_at", "name"],
+            model.Columns.Select(column => column.Name.TextValue)
+        );
     }
 
     [Fact]
-    public void NotEqualWhenDifferentId()
+    public void ThrowExceptionOnEquals()
     {
-        IGuid tableId = new Guid();
-        IBool isUnique = new True();
-        ICollection<ColumnEFCoreModel> columns = [];
-
-        IIndexRichRelationalModel a = new IndexEFCoreModel(
-            new Guid(),
-            tableId,
-            isUnique,
-            columns
+        IndexEFCoreModel a = new IndexEFCoreModel(
+            new ComparableGuid(),
+            new ComparableGuid(),
+            new ComparableBool()
         );
-        IIndexRichRelationalModel b = new IndexEFCoreModel(
-            new Guid(),
-            tableId,
-            isUnique,
-            columns
+        IndexEFCoreModel b = new IndexEFCoreModel(
+            new ComparableGuid(),
+            new ComparableGuid(),
+            new ComparableBool()
         );
 
-        Assert.NotEqual(a, b);
+        _ = Assert.Throws<NotSupportedException>(() => a.Equals(b));
+    }
+
+    [Fact]
+    public void ThrowExceptionOnEqualsWithAnotherType()
+    {
+        IndexEFCoreModel model = new IndexEFCoreModel(
+            new ComparableGuid(),
+            new ComparableGuid(),
+            new ComparableBool()
+        );
+
+        _ = Assert.Throws<NotSupportedException>(() => model.Equals(new object()));
+    }
+
+    [Fact]
+    public void ThrowExceptionOnGetHashCode()
+    {
+        IndexEFCoreModel model = new IndexEFCoreModel(
+            new ComparableGuid(),
+            new ComparableGuid(),
+            new ComparableBool()
+        );
+
+        _ = Assert.Throws<NotSupportedException>(() => model.GetHashCode());
+    }
+
+    [Fact]
+    public void ThrowExceptionOnToString()
+    {
+        IndexEFCoreModel model = new IndexEFCoreModel(
+            new ComparableGuid(),
+            new ComparableGuid(),
+            new ComparableBool()
+        );
+
+        _ = Assert.Throws<NotSupportedException>(model.ToString);
+    }
+
+    private static IndexColumnEFCoreModel IndexColumn(
+        IGuid indexId,
+        string name,
+        int position
+    )
+    {
+        ColumnEFCoreModel column = new ColumnEFCoreModel(
+            new Guid(),
+            new Guid(),
+            new Int(0),
+            new String(name),
+            new Guid()
+        );
+        return new IndexColumnEFCoreModel(indexId, new Int(position), column.Id, column);
     }
 }

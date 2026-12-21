@@ -1,8 +1,10 @@
 using Pure.Primitives.Abstractions.Guid;
+using Pure.Primitives.Abstractions.Number;
 using Pure.Primitives.Abstractions.String;
 using Pure.RelationalSchema.RelationalModel.Abstractions;
 using Pure.RelationalSchema.RichRelationalModel.Abstractions;
 using Guid = Pure.Primitives.Guid.Guid;
+using Int = Pure.Primitives.Number.Int;
 using String = Pure.Primitives.String.String;
 
 namespace Pure.RelationalSchema.RichRelationalModel.EFCore.Models.Tests;
@@ -17,6 +19,7 @@ public sealed record ColumnEFCoreModelTests
         IColumnRelationalModel model = new ColumnEFCoreModel(
             id,
             new Guid(),
+            new Int(0),
             new String("column_name"),
             new Guid()
         );
@@ -32,11 +35,28 @@ public sealed record ColumnEFCoreModelTests
         IColumnRelationalModel model = new ColumnEFCoreModel(
             new Guid(),
             tableId,
+            new Int(0),
             new String("column_name"),
             new Guid()
         );
 
         Assert.Equal(tableId.GuidValue, model.TableId.GuidValue);
+    }
+
+    [Fact]
+    public void ConstructorAssignsPosition()
+    {
+        INumber<int> position = new Int(3);
+
+        ColumnEFCoreModel model = new ColumnEFCoreModel(
+            new Guid(),
+            new Guid(),
+            position,
+            new String("column_name"),
+            new Guid()
+        );
+
+        Assert.Equal(position.NumberValue, model.Position.NumberValue);
     }
 
     [Fact]
@@ -47,6 +67,7 @@ public sealed record ColumnEFCoreModelTests
         IColumnRelationalModel model = new ColumnEFCoreModel(
             new Guid(),
             new Guid(),
+            new Int(0),
             name,
             new Guid()
         );
@@ -62,6 +83,7 @@ public sealed record ColumnEFCoreModelTests
         IColumnRelationalModel model = new ColumnEFCoreModel(
             new Guid(),
             new Guid(),
+            new Int(0),
             new String("column_name"),
             typeId
         );
@@ -80,70 +102,75 @@ public sealed record ColumnEFCoreModelTests
         IColumnRichRelationalModel model = new ColumnEFCoreModel(
             new Guid(),
             new Guid(),
+            new Int(0),
             new String("column_name"),
             new Guid(),
             typeNavigation
         );
 
-        Assert.Equal(typeNavigation, model.Type);
+        Assert.Same(typeNavigation, model.Type);
     }
 
     [Fact]
-    public void EqualWhenSameProperties()
+    public void ThrowExceptionOnEquals()
     {
-        IGuid id = new Guid();
-        IGuid tableId = new Guid();
-        IString name = new String("column_name");
-        IGuid typeId = new Guid();
-        ColumnTypeEFCoreModel typeNavigation = new ColumnTypeEFCoreModel(
-            new Guid(),
-            new String("varchar")
+        ColumnEFCoreModel a = new ColumnEFCoreModel(
+            new ComparableGuid(),
+            new ComparableGuid(),
+            new ComparableNumber(),
+            new ComparableString(),
+            new ComparableGuid()
+        );
+        ColumnEFCoreModel b = new ColumnEFCoreModel(
+            new ComparableGuid(),
+            new ComparableGuid(),
+            new ComparableNumber(),
+            new ComparableString(),
+            new ComparableGuid()
         );
 
-        IColumnRichRelationalModel a = new ColumnEFCoreModel(
-            id,
-            tableId,
-            name,
-            typeId,
-            typeNavigation
-        );
-        IColumnRichRelationalModel b = new ColumnEFCoreModel(
-            id,
-            tableId,
-            name,
-            typeId,
-            typeNavigation
-        );
-
-        Assert.Equal(a, b);
+        _ = Assert.Throws<NotSupportedException>(() => a.Equals(b));
     }
 
     [Fact]
-    public void NotEqualWhenDifferentId()
+    public void ThrowExceptionOnEqualsWithAnotherType()
     {
-        IGuid tableId = new Guid();
-        IString name = new String("column_name");
-        IGuid typeId = new Guid();
-        ColumnTypeEFCoreModel typeNavigation = new ColumnTypeEFCoreModel(
-            new Guid(),
-            new String("varchar")
+        ColumnEFCoreModel model = new ColumnEFCoreModel(
+            new ComparableGuid(),
+            new ComparableGuid(),
+            new ComparableNumber(),
+            new ComparableString(),
+            new ComparableGuid()
         );
 
-        IColumnRichRelationalModel a = new ColumnEFCoreModel(
-            new Guid(),
-            tableId,
-            name,
-            typeId,
-            typeNavigation
-        );
-        IColumnRichRelationalModel b = new ColumnEFCoreModel(
-            new Guid(),
-            tableId,
-            name,
-            typeId,
-            typeNavigation
+        _ = Assert.Throws<NotSupportedException>(() => model.Equals(new object()));
+    }
+
+    [Fact]
+    public void ThrowExceptionOnGetHashCode()
+    {
+        ColumnEFCoreModel model = new ColumnEFCoreModel(
+            new ComparableGuid(),
+            new ComparableGuid(),
+            new ComparableNumber(),
+            new ComparableString(),
+            new ComparableGuid()
         );
 
-        Assert.NotEqual(a, b);
+        _ = Assert.Throws<NotSupportedException>(() => model.GetHashCode());
+    }
+
+    [Fact]
+    public void ThrowExceptionOnToString()
+    {
+        ColumnEFCoreModel model = new ColumnEFCoreModel(
+            new ComparableGuid(),
+            new ComparableGuid(),
+            new ComparableNumber(),
+            new ComparableString(),
+            new ComparableGuid()
+        );
+
+        _ = Assert.Throws<NotSupportedException>(model.ToString);
     }
 }

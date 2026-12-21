@@ -3,6 +3,7 @@ using Pure.Primitives.Abstractions.String;
 using Pure.RelationalSchema.RelationalModel.Abstractions;
 using Pure.RelationalSchema.RichRelationalModel.Abstractions;
 using Guid = Pure.Primitives.Guid.Guid;
+using Int = Pure.Primitives.Number.Int;
 using String = Pure.Primitives.String.String;
 using True = Pure.Primitives.Bool.True;
 
@@ -49,20 +50,11 @@ public sealed record TableEFCoreModelTests
     }
 
     [Fact]
-    public void ColumnsReturnsColumnsNavigation()
+    public void ColumnsNavigationReturnsColumnsNavigation()
     {
-        ICollection<ColumnEFCoreModel> columns =
-        [
-            new ColumnEFCoreModel(
-                new Guid(),
-                new Guid(),
-                new String("id"),
-                new Guid(),
-                new ColumnTypeEFCoreModel(new Guid(), new String("int"))
-            ),
-        ];
+        ICollection<ColumnEFCoreModel> columns = [];
 
-        ITableRichRelationalModel model = new TableEFCoreModel(
+        TableEFCoreModel model = new TableEFCoreModel(
             new Guid(),
             new Guid(),
             new String("users"),
@@ -70,7 +62,26 @@ public sealed record TableEFCoreModelTests
             []
         );
 
-        Assert.Equal(columns, model.Columns);
+        Assert.Same(columns, model.ColumnsNavigation);
+    }
+
+    [Fact]
+    public void ColumnsFollowPosition()
+    {
+        IGuid id = new Guid();
+
+        ITableRichRelationalModel model = new TableEFCoreModel(
+            id,
+            new Guid(),
+            new String("users"),
+            [Column(id, "created_at", 1), Column(id, "name", 2), Column(id, "id", 0)],
+            []
+        );
+
+        Assert.Equal(
+            ["id", "created_at", "name"],
+            model.Columns.Select(column => column.Name.TextValue)
+        );
     }
 
     [Fact]
@@ -89,59 +100,70 @@ public sealed record TableEFCoreModelTests
             indexes
         );
 
-        Assert.Equal(indexes, model.Indexes);
+        Assert.Same(indexes, model.Indexes);
     }
 
     [Fact]
-    public void EqualWhenSameProperties()
+    public void ThrowExceptionOnEquals()
     {
-        IGuid id = new Guid();
-        IGuid schemaId = new Guid();
-        IString name = new String("users");
-        ICollection<ColumnEFCoreModel> columns = [];
-        ICollection<IndexEFCoreModel> indexes = [];
-
-        ITableRichRelationalModel a = new TableEFCoreModel(
-            id,
-            schemaId,
-            name,
-            columns,
-            indexes
+        TableEFCoreModel a = new TableEFCoreModel(
+            new ComparableGuid(),
+            new ComparableGuid(),
+            new ComparableString()
         );
-        ITableRichRelationalModel b = new TableEFCoreModel(
-            id,
-            schemaId,
-            name,
-            columns,
-            indexes
+        TableEFCoreModel b = new TableEFCoreModel(
+            new ComparableGuid(),
+            new ComparableGuid(),
+            new ComparableString()
         );
 
-        Assert.Equal(a, b);
+        _ = Assert.Throws<NotSupportedException>(() => a.Equals(b));
     }
 
     [Fact]
-    public void NotEqualWhenDifferentId()
+    public void ThrowExceptionOnEqualsWithAnotherType()
     {
-        IGuid schemaId = new Guid();
-        IString name = new String("users");
-        ICollection<ColumnEFCoreModel> columns = [];
-        ICollection<IndexEFCoreModel> indexes = [];
-
-        ITableRichRelationalModel a = new TableEFCoreModel(
-            new Guid(),
-            schemaId,
-            name,
-            columns,
-            indexes
-        );
-        ITableRichRelationalModel b = new TableEFCoreModel(
-            new Guid(),
-            schemaId,
-            name,
-            columns,
-            indexes
+        TableEFCoreModel model = new TableEFCoreModel(
+            new ComparableGuid(),
+            new ComparableGuid(),
+            new ComparableString()
         );
 
-        Assert.NotEqual(a, b);
+        _ = Assert.Throws<NotSupportedException>(() => model.Equals(new object()));
+    }
+
+    [Fact]
+    public void ThrowExceptionOnGetHashCode()
+    {
+        TableEFCoreModel model = new TableEFCoreModel(
+            new ComparableGuid(),
+            new ComparableGuid(),
+            new ComparableString()
+        );
+
+        _ = Assert.Throws<NotSupportedException>(() => model.GetHashCode());
+    }
+
+    [Fact]
+    public void ThrowExceptionOnToString()
+    {
+        TableEFCoreModel model = new TableEFCoreModel(
+            new ComparableGuid(),
+            new ComparableGuid(),
+            new ComparableString()
+        );
+
+        _ = Assert.Throws<NotSupportedException>(model.ToString);
+    }
+
+    private static ColumnEFCoreModel Column(IGuid tableId, string name, int position)
+    {
+        return new ColumnEFCoreModel(
+            new Guid(),
+            tableId,
+            new Int(position),
+            new String(name),
+            new Guid()
+        );
     }
 }

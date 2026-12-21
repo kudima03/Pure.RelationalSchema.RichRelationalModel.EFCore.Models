@@ -44,7 +44,7 @@ public sealed record SchemaEFCoreModelTests
             []
         );
 
-        Assert.Equal(tables, model.Tables);
+        Assert.Same(tables, model.Tables);
     }
 
     [Fact]
@@ -63,7 +63,6 @@ public sealed record SchemaEFCoreModelTests
                     [],
                     []
                 ),
-                [],
                 new Guid(),
                 new TableEFCoreModel(new Guid(), new Guid(), new String("users"), [], []),
                 []
@@ -77,53 +76,54 @@ public sealed record SchemaEFCoreModelTests
             foreignKeys
         );
 
-        Assert.Equal(foreignKeys, model.ForeignKeys);
+        Assert.Same(foreignKeys, model.ForeignKeys);
     }
 
     [Fact]
-    public void EqualWhenSameProperties()
+    public void ThrowExceptionOnEquals()
     {
-        IGuid id = new Guid();
-        IString name = new String("public");
-        ICollection<TableEFCoreModel> tables = [];
-        IEnumerable<ForeignKeyEFCoreModel> foreignKeys = [];
-
-        ISchemaRichRelationalModel a = new SchemaEFCoreModel(
-            id,
-            name,
-            tables,
-            foreignKeys
+        SchemaEFCoreModel a = new SchemaEFCoreModel(
+            new ComparableGuid(),
+            new ComparableString()
         );
-        ISchemaRichRelationalModel b = new SchemaEFCoreModel(
-            id,
-            name,
-            tables,
-            foreignKeys
+        SchemaEFCoreModel b = new SchemaEFCoreModel(
+            new ComparableGuid(),
+            new ComparableString()
         );
 
-        Assert.Equal(a, b);
+        _ = Assert.Throws<NotSupportedException>(() => a.Equals(b));
     }
 
     [Fact]
-    public void NotEqualWhenDifferentId()
+    public void ThrowExceptionOnEqualsWithAnotherType()
     {
-        IString name = new String("public");
-        ICollection<TableEFCoreModel> tables = [];
-        IEnumerable<ForeignKeyEFCoreModel> foreignKeys = [];
-
-        ISchemaRichRelationalModel a = new SchemaEFCoreModel(
-            new Guid(),
-            name,
-            tables,
-            foreignKeys
-        );
-        ISchemaRichRelationalModel b = new SchemaEFCoreModel(
-            new Guid(),
-            name,
-            tables,
-            foreignKeys
+        SchemaEFCoreModel model = new SchemaEFCoreModel(
+            new ComparableGuid(),
+            new ComparableString()
         );
 
-        Assert.NotEqual(a, b);
+        _ = Assert.Throws<NotSupportedException>(() => model.Equals(new object()));
+    }
+
+    [Fact]
+    public void ThrowExceptionOnGetHashCode()
+    {
+        SchemaEFCoreModel model = new SchemaEFCoreModel(
+            new ComparableGuid(),
+            new ComparableString()
+        );
+
+        _ = Assert.Throws<NotSupportedException>(() => model.GetHashCode());
+    }
+
+    [Fact]
+    public void ThrowExceptionOnToString()
+    {
+        SchemaEFCoreModel model = new SchemaEFCoreModel(
+            new ComparableGuid(),
+            new ComparableString()
+        );
+
+        _ = Assert.Throws<NotSupportedException>(model.ToString);
     }
 }

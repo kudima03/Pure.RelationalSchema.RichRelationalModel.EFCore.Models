@@ -18,7 +18,6 @@ public sealed record ForeignKeyEFCoreModel : IForeignKeyRichRelationalModel
             schemaId,
             referencingTableId,
             null!,
-            null!,
             referencedTableId,
             null!,
             null!
@@ -30,20 +29,18 @@ public sealed record ForeignKeyEFCoreModel : IForeignKeyRichRelationalModel
         IGuid schemaId,
         IGuid referencingTableId,
         TableEFCoreModel referencingTableNavigation,
-        ICollection<ColumnEFCoreModel> referencingColumnsNavigation,
         IGuid referencedTableId,
         TableEFCoreModel referencedTableNavigation,
-        ICollection<ColumnEFCoreModel> referencedColumnsNavigation
+        ICollection<ForeignKeyColumnEFCoreModel> columnsNavigation
     )
     {
         Id = id;
         SchemaId = schemaId;
         ReferencingTableId = referencingTableId;
         ReferencingTableNavigation = referencingTableNavigation;
-        ReferencingColumnsNavigation = referencingColumnsNavigation;
         ReferencedTableId = referencedTableId;
         ReferencedTableNavigation = referencedTableNavigation;
-        ReferencedColumnsNavigation = referencedColumnsNavigation;
+        ColumnsNavigation = columnsNavigation;
     }
 
     public IGuid Id { get; }
@@ -56,9 +53,10 @@ public sealed record ForeignKeyEFCoreModel : IForeignKeyRichRelationalModel
 
     public TableEFCoreModel ReferencingTableNavigation { get; }
 
-    public IEnumerable<IColumn> ReferencingColumns => ReferencingColumnsNavigation;
-
-    public ICollection<ColumnEFCoreModel> ReferencingColumnsNavigation { get; }
+    public IEnumerable<IColumn> ReferencingColumns =>
+        ColumnsNavigation
+            .OrderBy(pair => pair.Position.NumberValue)
+            .Select(pair => pair.ReferencingColumnNavigation);
 
     public IGuid ReferencedTableId { get; }
 
@@ -66,7 +64,25 @@ public sealed record ForeignKeyEFCoreModel : IForeignKeyRichRelationalModel
 
     public TableEFCoreModel ReferencedTableNavigation { get; }
 
-    public IEnumerable<IColumn> ReferencedColumns => ReferencedColumnsNavigation;
+    public IEnumerable<IColumn> ReferencedColumns =>
+        ColumnsNavigation
+            .OrderBy(pair => pair.Position.NumberValue)
+            .Select(pair => pair.ReferencedColumnNavigation);
 
-    public ICollection<ColumnEFCoreModel> ReferencedColumnsNavigation { get; }
+    public ICollection<ForeignKeyColumnEFCoreModel> ColumnsNavigation { get; }
+
+    public bool Equals(ForeignKeyEFCoreModel? other)
+    {
+        throw new NotSupportedException();
+    }
+
+    public override int GetHashCode()
+    {
+        throw new NotSupportedException();
+    }
+
+    public override string ToString()
+    {
+        throw new NotSupportedException();
+    }
 }

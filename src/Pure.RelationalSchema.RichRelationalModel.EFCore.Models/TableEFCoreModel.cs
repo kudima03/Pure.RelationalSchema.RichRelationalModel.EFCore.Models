@@ -32,11 +32,27 @@ public sealed record TableEFCoreModel : ITableRichRelationalModel
 
     public IString Name { get; }
 
-    public IEnumerable<IColumn> Columns => ColumnsNavigation;
+    public IEnumerable<IColumn> Columns =>
+        ColumnsNavigation.OrderBy(column => column.Position.NumberValue);
 
     public IEnumerable<IIndex> Indexes => IndexesNavigation;
 
     public ICollection<ColumnEFCoreModel> ColumnsNavigation { get; }
 
     public ICollection<IndexEFCoreModel> IndexesNavigation { get; }
+
+    public bool Equals(TableEFCoreModel? other)
+    {
+        throw new NotSupportedException();
+    }
+
+    public override int GetHashCode()
+    {
+        throw new NotSupportedException();
+    }
+
+    public override string ToString()
+    {
+        throw new NotSupportedException();
+    }
 }
