@@ -63,7 +63,6 @@ public sealed record SchemaEFCoreModelTests
                     [],
                     []
                 ),
-                [],
                 new Guid(),
                 new TableEFCoreModel(new Guid(), new Guid(), new String("users"), [], []),
                 []

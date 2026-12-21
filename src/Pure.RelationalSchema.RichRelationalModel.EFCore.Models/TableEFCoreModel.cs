@@ -32,7 +32,8 @@ public sealed record TableEFCoreModel : ITableRichRelationalModel
 
     public IString Name { get; }
 
-    public IEnumerable<IColumn> Columns => ColumnsNavigation;
+    public IEnumerable<IColumn> Columns =>
+        ColumnsNavigation.OrderBy(column => column.Position.NumberValue);
 
     public IEnumerable<IIndex> Indexes => IndexesNavigation;
 

@@ -2,6 +2,7 @@ using Pure.Primitives.Abstractions.Guid;
 using Pure.RelationalSchema.RelationalModel.Abstractions;
 using Pure.RelationalSchema.RichRelationalModel.Abstractions;
 using Guid = Pure.Primitives.Guid.Guid;
+using Int = Pure.Primitives.Number.Int;
 using String = Pure.Primitives.String.String;
 
 namespace Pure.RelationalSchema.RichRelationalModel.EFCore.Models.Tests;
@@ -84,7 +85,6 @@ public sealed record ForeignKeyEFCoreModelTests
             new Guid(),
             new Guid(),
             referencingTable,
-            [],
             new Guid(),
             new TableEFCoreModel(new Guid(), new Guid(), new String("users"), [], []),
             []
@@ -109,7 +109,6 @@ public sealed record ForeignKeyEFCoreModelTests
             new Guid(),
             new Guid(),
             new TableEFCoreModel(new Guid(), new Guid(), new String("orders"), [], []),
-            [],
             new Guid(),
             referencedTable,
             []
@@ -119,59 +118,51 @@ public sealed record ForeignKeyEFCoreModelTests
     }
 
     [Fact]
-    public void ReferencingColumnsReturnsReferencingColumnsNavigation()
+    public void ColumnsNavigationReturnsColumnsNavigation()
     {
-        ICollection<ColumnEFCoreModel> referencingColumns =
-        [
-            new ColumnEFCoreModel(
-                new Guid(),
-                new Guid(),
-                new String("user_id"),
-                new Guid(),
-                new ColumnTypeEFCoreModel(new Guid(), new String("int"))
-            ),
-        ];
+        ICollection<ForeignKeyColumnEFCoreModel> columns = [];
 
-        IForeignKeyRichRelationalModel model = new ForeignKeyEFCoreModel(
+        ForeignKeyEFCoreModel model = new ForeignKeyEFCoreModel(
             new Guid(),
             new Guid(),
             new Guid(),
             new TableEFCoreModel(new Guid(), new Guid(), new String("orders"), [], []),
-            referencingColumns,
             new Guid(),
             new TableEFCoreModel(new Guid(), new Guid(), new String("users"), [], []),
-            []
+            columns
         );
 
-        Assert.Same(referencingColumns, model.ReferencingColumns);
+        Assert.Same(columns, model.ColumnsNavigation);
     }
 
     [Fact]
-    public void ReferencedColumnsReturnsReferencedColumnsNavigation()
+    public void ReferencingColumnsFollowPosition()
     {
-        ICollection<ColumnEFCoreModel> referencedColumns =
-        [
-            new ColumnEFCoreModel(
-                new Guid(),
-                new Guid(),
-                new String("id"),
-                new Guid(),
-                new ColumnTypeEFCoreModel(new Guid(), new String("int"))
-            ),
-        ];
-
-        IForeignKeyRichRelationalModel model = new ForeignKeyEFCoreModel(
-            new Guid(),
-            new Guid(),
-            new Guid(),
-            new TableEFCoreModel(new Guid(), new Guid(), new String("orders"), [], []),
-            [],
-            new Guid(),
-            new TableEFCoreModel(new Guid(), new Guid(), new String("users"), [], []),
-            referencedColumns
+        IForeignKeyRichRelationalModel model = ForeignKey(
+            ("customer_id", "id", 1),
+            ("region_id", "region", 2),
+            ("tenant_id", "tenant", 0)
         );
 
-        Assert.Same(referencedColumns, model.ReferencedColumns);
+        Assert.Equal(
+            ["tenant_id", "customer_id", "region_id"],
+            model.ReferencingColumns.Select(column => column.Name.TextValue)
+        );
+    }
+
+    [Fact]
+    public void ReferencedColumnsFollowPosition()
+    {
+        IForeignKeyRichRelationalModel model = ForeignKey(
+            ("customer_id", "id", 1),
+            ("region_id", "region", 2),
+            ("tenant_id", "tenant", 0)
+        );
+
+        Assert.Equal(
+            ["tenant", "id", "region"],
+            model.ReferencedColumns.Select(column => column.Name.TextValue)
+        );
     }
 
     [Fact]
@@ -230,5 +221,41 @@ public sealed record ForeignKeyEFCoreModelTests
         );
 
         _ = Assert.Throws<NotSupportedException>(model.ToString);
+    }
+
+    private static ForeignKeyEFCoreModel ForeignKey(
+        params (string Referencing, string Referenced, int Position)[] pairs
+    )
+    {
+        IGuid id = new Guid();
+        return new ForeignKeyEFCoreModel(
+            id,
+            new Guid(),
+            new Guid(),
+            new TableEFCoreModel(new Guid(), new Guid(), new String("orders"), [], []),
+            new Guid(),
+            new TableEFCoreModel(new Guid(), new Guid(), new String("users"), [], []),
+            [
+                .. pairs.Select(pair => new ForeignKeyColumnEFCoreModel(
+                    id,
+                    new Int(pair.Position),
+                    new Guid(),
+                    Column(pair.Referencing),
+                    new Guid(),
+                    Column(pair.Referenced)
+                )),
+            ]
+        );
+    }
+
+    private static ColumnEFCoreModel Column(string name)
+    {
+        return new ColumnEFCoreModel(
+            new Guid(),
+            new Guid(),
+            new Int(0),
+            new String(name),
+            new Guid()
+        );
     }
 }

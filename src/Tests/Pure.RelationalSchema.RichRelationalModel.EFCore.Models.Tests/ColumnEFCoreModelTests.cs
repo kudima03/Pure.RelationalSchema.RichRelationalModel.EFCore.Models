@@ -1,8 +1,10 @@
 using Pure.Primitives.Abstractions.Guid;
+using Pure.Primitives.Abstractions.Number;
 using Pure.Primitives.Abstractions.String;
 using Pure.RelationalSchema.RelationalModel.Abstractions;
 using Pure.RelationalSchema.RichRelationalModel.Abstractions;
 using Guid = Pure.Primitives.Guid.Guid;
+using Int = Pure.Primitives.Number.Int;
 using String = Pure.Primitives.String.String;
 
 namespace Pure.RelationalSchema.RichRelationalModel.EFCore.Models.Tests;
@@ -17,6 +19,7 @@ public sealed record ColumnEFCoreModelTests
         IColumnRelationalModel model = new ColumnEFCoreModel(
             id,
             new Guid(),
+            new Int(0),
             new String("column_name"),
             new Guid()
         );
@@ -32,11 +35,28 @@ public sealed record ColumnEFCoreModelTests
         IColumnRelationalModel model = new ColumnEFCoreModel(
             new Guid(),
             tableId,
+            new Int(0),
             new String("column_name"),
             new Guid()
         );
 
         Assert.Equal(tableId.GuidValue, model.TableId.GuidValue);
+    }
+
+    [Fact]
+    public void ConstructorAssignsPosition()
+    {
+        INumber<int> position = new Int(3);
+
+        ColumnEFCoreModel model = new ColumnEFCoreModel(
+            new Guid(),
+            new Guid(),
+            position,
+            new String("column_name"),
+            new Guid()
+        );
+
+        Assert.Equal(position.NumberValue, model.Position.NumberValue);
     }
 
     [Fact]
@@ -47,6 +67,7 @@ public sealed record ColumnEFCoreModelTests
         IColumnRelationalModel model = new ColumnEFCoreModel(
             new Guid(),
             new Guid(),
+            new Int(0),
             name,
             new Guid()
         );
@@ -62,6 +83,7 @@ public sealed record ColumnEFCoreModelTests
         IColumnRelationalModel model = new ColumnEFCoreModel(
             new Guid(),
             new Guid(),
+            new Int(0),
             new String("column_name"),
             typeId
         );
@@ -80,6 +102,7 @@ public sealed record ColumnEFCoreModelTests
         IColumnRichRelationalModel model = new ColumnEFCoreModel(
             new Guid(),
             new Guid(),
+            new Int(0),
             new String("column_name"),
             new Guid(),
             typeNavigation
@@ -94,12 +117,14 @@ public sealed record ColumnEFCoreModelTests
         ColumnEFCoreModel a = new ColumnEFCoreModel(
             new ComparableGuid(),
             new ComparableGuid(),
+            new ComparableNumber(),
             new ComparableString(),
             new ComparableGuid()
         );
         ColumnEFCoreModel b = new ColumnEFCoreModel(
             new ComparableGuid(),
             new ComparableGuid(),
+            new ComparableNumber(),
             new ComparableString(),
             new ComparableGuid()
         );
@@ -113,6 +138,7 @@ public sealed record ColumnEFCoreModelTests
         ColumnEFCoreModel model = new ColumnEFCoreModel(
             new ComparableGuid(),
             new ComparableGuid(),
+            new ComparableNumber(),
             new ComparableString(),
             new ComparableGuid()
         );
@@ -126,6 +152,7 @@ public sealed record ColumnEFCoreModelTests
         ColumnEFCoreModel model = new ColumnEFCoreModel(
             new ComparableGuid(),
             new ComparableGuid(),
+            new ComparableNumber(),
             new ComparableString(),
             new ComparableGuid()
         );
@@ -139,6 +166,7 @@ public sealed record ColumnEFCoreModelTests
         ColumnEFCoreModel model = new ColumnEFCoreModel(
             new ComparableGuid(),
             new ComparableGuid(),
+            new ComparableNumber(),
             new ComparableString(),
             new ComparableGuid()
         );

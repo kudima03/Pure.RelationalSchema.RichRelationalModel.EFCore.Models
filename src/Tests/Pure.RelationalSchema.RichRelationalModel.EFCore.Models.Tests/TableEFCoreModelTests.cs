@@ -3,6 +3,7 @@ using Pure.Primitives.Abstractions.String;
 using Pure.RelationalSchema.RelationalModel.Abstractions;
 using Pure.RelationalSchema.RichRelationalModel.Abstractions;
 using Guid = Pure.Primitives.Guid.Guid;
+using Int = Pure.Primitives.Number.Int;
 using String = Pure.Primitives.String.String;
 using True = Pure.Primitives.Bool.True;
 
@@ -49,20 +50,11 @@ public sealed record TableEFCoreModelTests
     }
 
     [Fact]
-    public void ColumnsReturnsColumnsNavigation()
+    public void ColumnsNavigationReturnsColumnsNavigation()
     {
-        ICollection<ColumnEFCoreModel> columns =
-        [
-            new ColumnEFCoreModel(
-                new Guid(),
-                new Guid(),
-                new String("id"),
-                new Guid(),
-                new ColumnTypeEFCoreModel(new Guid(), new String("int"))
-            ),
-        ];
+        ICollection<ColumnEFCoreModel> columns = [];
 
-        ITableRichRelationalModel model = new TableEFCoreModel(
+        TableEFCoreModel model = new TableEFCoreModel(
             new Guid(),
             new Guid(),
             new String("users"),
@@ -70,7 +62,26 @@ public sealed record TableEFCoreModelTests
             []
         );
 
-        Assert.Same(columns, model.Columns);
+        Assert.Same(columns, model.ColumnsNavigation);
+    }
+
+    [Fact]
+    public void ColumnsFollowPosition()
+    {
+        IGuid id = new Guid();
+
+        ITableRichRelationalModel model = new TableEFCoreModel(
+            id,
+            new Guid(),
+            new String("users"),
+            [Column(id, "created_at", 1), Column(id, "name", 2), Column(id, "id", 0)],
+            []
+        );
+
+        Assert.Equal(
+            ["id", "created_at", "name"],
+            model.Columns.Select(column => column.Name.TextValue)
+        );
     }
 
     [Fact]
@@ -143,5 +154,16 @@ public sealed record TableEFCoreModelTests
         );
 
         _ = Assert.Throws<NotSupportedException>(model.ToString);
+    }
+
+    private static ColumnEFCoreModel Column(IGuid tableId, string name, int position)
+    {
+        return new ColumnEFCoreModel(
+            new Guid(),
+            tableId,
+            new Int(position),
+            new String(name),
+            new Guid()
+        );
     }
 }
